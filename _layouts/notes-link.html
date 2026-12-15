@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title | escape }} · Jeon-Tom</title>
+    {% assign destination = "https://jeon-research-notes.jeontom.chatgpt.site" | append: page.destination %}
+    <link rel="canonical" href="{{ destination | escape }}">
+    <meta http-equiv="refresh" content="0; url={{ destination | escape }}">
+    <style>
+      body { max-width: 45rem; padding: 10vh 6vw; margin: auto; font: 1rem/1.7 system-ui, sans-serif; color: #1d293b; word-break: keep-all; }
+      h1 { font-size: 1.8rem; }
+      h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+      a { color: #245dc4; text-underline-offset: .24em; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{ page.title | escape }}</h1>
+      <p><a href="{{ destination | escape }}">연구·개발 노트에서 열기</a></p>
+      {{ content }}
+    </main>
+  </body>
+</html>

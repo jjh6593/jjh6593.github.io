@@ -1,5 +1,6 @@
 ---
-layout: single
+layout: notes-link
+destination: "/?p=agent"
 title: "Agent 공부"
 permalink: /agent/
 ---
