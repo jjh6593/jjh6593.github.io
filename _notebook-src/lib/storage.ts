@@ -5,11 +5,12 @@ export interface Device {
   base: Remote;
   local: Pages;
   revision: number;
+  review?: boolean;
 }
 export function same(a: Pages, b: Pages) { return JSON.stringify(a) === JSON.stringify(b); }
 export const hasPending = (model: Device) => !same(publishable(model.local), model.base.data);
-export const asBook = (pages: Pages, edit: boolean, linked: boolean): Notebook =>
-  ({ ...pages, editable: edit, signedIn: linked, version: 0 });
+export const asBook = (pages: Pages, authorized: boolean): Notebook =>
+  ({ ...pages, editable: authorized, signedIn: authorized, version: 0 });
 
 export function rebase(state: Device, incoming: Remote): Device {
   if (state.base.sha === incoming.sha) return state;
@@ -58,7 +59,7 @@ export async function persist(value: Device) {
       if ((req.result?.revision || 0) !== value.revision) {
         stale = true; tx.abort(); return;
       }
-      store.put({ ...value, revision: value.revision + 1 }, key);
+      store.put({ ...value, review: value.review === true, revision: value.revision + 1 }, key);
     };
     tx.oncomplete = () => resolve(value.revision + 1);
     tx.onabort = () => reject(new Error(stale ? "다른 탭에서 먼저 저장했습니다." : "브라우저 저장 공간을 확인하세요."));

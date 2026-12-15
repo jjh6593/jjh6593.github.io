@@ -5,7 +5,7 @@ import {
   BookOpen, Bot, Braces, ChevronDown, ChevronRight, ClipboardList, CircleHelp,
   Ellipsis, FileText, FlaskConical, Folder, FolderKanban, Folders, House, Lightbulb,
   LockKeyhole, Network, NotebookText, PanelLeftClose, Plus, Search,
-  SquareTerminal, Star, Trash2, X, HardDrive, PencilLine, GitBranch, Clock3, FilePlus2,
+  SquareTerminal, Star, Trash2, X, GitBranch, Clock3, FilePlus2,
 } from "lucide-react";
 import {
   editUrl, publicUrl, formatDate, noteUrl, pageTitle, pathTo, type IconName, type Notebook,
@@ -151,10 +151,9 @@ export function Sidebar({ book, current, tree, go, add, more, openSearch, openHe
         <a href={publicUrl(current === 'trash' || !pathTo(tree,current).every(p=>p.published) ? 'home' : current)}
           className="sideNav" target="_blank" rel="noreferrer"><BookOpen size={16}/>공개 화면 보기</a>
         <button onClick={connection} className="account accountButton">
-          {book.signedIn ? <><GitBranch size={19}/>jjh6593 <small>연결 관리</small></> :
-            <><HardDrive size={18}/>이 기기에서 편집 중</>}
+          <GitBranch size={19}/>jjh6593 <small>연결 관리</small>
         </button>
-      </> : <a className="sideNav" href={editUrl(current)}><PencilLine size={16}/>편집 화면 열기</a>}
+      </> : <a className="sideNav" href={editUrl(current)}><LockKeyhole size={16}/>작성자 전용</a>}
     </div>
   </>;
 }

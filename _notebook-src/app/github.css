@@ -1,27 +1,44 @@
 @font-face{font-family:"Pretendard Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2")}
 @font-face{font-family:"Manrope Variable";font-style:normal;font-weight:200 800;font-display:swap;src:url("../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2") format("woff2")}
 body{font-family:"Manrope Variable","Pretendard Variable",system-ui,sans-serif;letter-spacing:-.017em}
-.localInfo{display:flex;align-items:center;justify-content:center;padding:8px 18px;gap:16px;background:#f1f6ff;font-size:14px;color:#385780}
-.localInfo button,.connect a{font-weight:660;color:#1d57b4;text-underline-offset:3px}
-.localInfo button{border:1px solid #cadaf6;border-radius:7px;padding:4px 9px;background:white}
-.localInfo button:hover{border-color:var(--blue)}
+.connect a,.authCard details a{font-weight:660;color:#1d57b4;text-underline-offset:3px}
+.authPage{display:grid;justify-items:center;align-items:center;min-height:100dvh;background:#f4f7fc;padding:28px 16px}
+.authCard{border-radius:20px;overflow:hidden;background:white;width:min(100%,466px);box-shadow:var(--shadow);border:1px solid var(--rule)}
+.authCover{padding:24px 32px;background:#e9f1fe url(../public/lake.webp) center 42% /cover no-repeat;height:126px}
+.authCover .brand{width:max-content}
+.authInner{padding:26px 32px 23px}
+.authInner h1{font-size:26px;line-height:1.32;letter-spacing:-.04em;font-weight:750}
+.authInner p,.authInner details{font-size:15px;margin-top:7px;color:var(--mid)}
+.authInner b{color:var(--ink)}
+.tokenLabel,.remember{display:flex;align-items:center;font-size:15px;font-weight:620;gap:9px}
+.tokenLabel{margin:23px 0 7px}
+.tokenInput{display:flex;align-items:center;gap:10px;border:1px solid #c4cfdd;border-radius:9px;padding:0 14px;color:var(--mid)}
+.tokenInput:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #e6edff}
+.tokenInput input{width:100%;height:44px;font-size:16px;color:var(--ink)}
+.remember{cursor:pointer;margin-top:18px}
+.remember input{height:17px;width:17px;accent-color:var(--blue);margin:0;cursor:pointer}
+.remember input:focus-visible{outline:2px solid #406ab9;outline-offset:2px}
+.authInner .authHint{font-size:14px;padding-left:26px;margin-top:4px}
+.authInner .primary{display:flex;width:100%;height:44px;margin-top:22px;font-size:16px;font-weight:650}
+.authInner details{margin-top:17px;border-bottom:1px solid var(--rule);padding:0 0 17px}
+.authInner summary{cursor:pointer;font-weight:580;color:#385780}
+.authInner ol{padding-left:22px;margin-top:10px;line-height:1.65}
+.authInner li+li{margin-top:5px}
+.authInner li a{text-decoration:underline}
+.authInner .authError{border-radius:8px;background:#fff3ee;color:#a54122;padding:10px 12px;margin-top:15px;font-size:14px}
+.toReader{display:flex;width:max-content;align-items:center;gap:7px;justify-content:center;color:var(--mid);font-weight:570;font-size:15px;margin:18px auto 0}
+.toReader:hover{color:var(--blue)}
 .accountButton{width:100%;justify-content:flex-start;padding:13px 10px 10px;gap:10px}
 .accountButton small{font-size:12px;color:var(--mid);margin-left:auto}
 .connect .repo{display:flex;gap:10px;align-items:center;padding-bottom:10px;font-size:15px}
 .connect a:hover{text-decoration:underline}
-.connect ol{padding:0 0 0 22px;color:var(--text);font-size:14px;line-height:1.65;margin:16px 0}
-.connect li+li{margin-top:6px}
-.connect li a{text-decoration:underline}
-.connect label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:650}
-.connect input{padding:11px 12px;border:1px solid #aebfdb;border-radius:8px;background:white;font-weight:450;font-size:16px}
-.connect input:focus{border-color:var(--blue);outline:2px solid #d7e5ff}
 .connect .attention{background:#fff4de;color:#744209;border-radius:8px;padding:10px}
-.connectPrompt{border-bottom:1px solid var(--rule);margin-bottom:12px;padding-bottom:12px}
 .initError{margin:18vh auto;max-width:510px;padding:20px}
 .initError h1{font-size:23px}.initError p{margin:14px 0 22px;color:var(--mid)}
 @media(max-width:610px){
- .localInfo{justify-content:space-between;font-size:13px;padding:8px 14px;gap:7px}
- .localInfo button{font-size:13px}
+ .authPage{padding:14px}
+ .authCover{height:106px;padding:20px}
+ .authInner{padding:21px 22px}
  .sideFoot{padding-block:5px 10px}
  .saveStatus{display:flex}
  .shareButton span{display:none}

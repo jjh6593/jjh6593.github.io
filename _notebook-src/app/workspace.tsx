@@ -4,7 +4,7 @@ import {
   useEffect, useRef, useState, type MouseEvent, type ReactNode,
 } from "react";
 import {
-  Check, ChevronRight, CloudCheck, Copy, HardDrive, GitBranch, Ellipsis, Eye, FilePlus2, FolderInput,
+  Check, ChevronRight, CloudCheck, Copy, HardDrive, Ellipsis, Eye, FilePlus2, FolderInput,
   Globe2, House, Link2, LoaderCircle, LockKeyhole, Menu, PanelLeftOpen, PencilLine,
   Plus, RotateCcw, Search, Share2, Star, Trash2, X,
 } from "lucide-react";
@@ -63,7 +63,7 @@ function EditableTitle({ value, focus, change }: { value: string; focus: boolean
 
 export default function Workspace({ initialId }: { initialId: string }) {
   const { book, status, message, refresh, updateTree, updateNote, create, flush, downloadDraft,
-    connect, disconnect, unsynced, retry, resolveConflict } = useNotebook();
+    remembered, needsReview, approveLocal, disconnect, unsynced, retry, resolveConflict } = useNotebook();
   const connection = () => { setSmallOpen(false); setPopup({ kind: "connect" }); };
   const { docs, editable } = book;
   const tree = visibleTree(book.tree);
@@ -249,7 +249,7 @@ export default function Workspace({ initialId }: { initialId: string }) {
           {!home && <span className="crumb current"><ChevronRight size={13}/><span className="truncate">{visitedTitle}</span></span>}
         </nav>
         <div className="actions">
-          {editable && status !== "error" && status !== "conflict" && <span className="saveStatus" aria-live="polite" title={status==="pending" ? "저장 중" : !book.signedIn || !page?.published && !home ? "현재 브라우저에 저장" : "GitHub에 저장"}>
+          {editable && !needsReview && status !== "error" && status !== "conflict" && <span className="saveStatus" aria-live="polite" title={status==="pending" ? "저장 중" : !book.signedIn || !page?.published && !home ? "현재 브라우저에 저장" : "GitHub에 저장"}>
             {status === "pending" ? <><LoaderCircle size={16} className="spin"/>저장 중</> : book.signedIn && (home || page && path.every(p => p.published)) ? <><CloudCheck size={16}/>GitHub 저장됨</> : <><HardDrive size={16}/>이 기기에 저장됨</>}
           </span>}
           <button className="iconButton mobileSearch" onClick={openSearch} aria-label="페이지 검색"><Search size={18}/></button>
@@ -268,13 +268,14 @@ export default function Workspace({ initialId }: { initialId: string }) {
           
         </div>
       </header>
-      {editable && !book.signedIn && <div className="localInfo">
-        <span>{unsynced ? "공개 글의 변경 사항이 이 기기에만 저장돼 있습니다." : "지금은 이 기기에서만 편집합니다."}</span>
-        <button onClick={connection}><GitBranch size={15}/>GitHub 연결</button>
+      {editable && needsReview && <div className="alert" role="alert">
+        <span>로그인 도입 전에 이 브라우저에서 바꾼 공개 글이 있습니다. 검토 전까지 자동 게시가 중지됩니다.</span>
+        <button onClick={() => void approveLocal()}>GitHub에 반영</button>
+        <button onClick={() => void resolveConflict()}>백업 후 최신본 열기</button>
       </div>}
       {(status === "error" || status === "conflict") && <div className="alert" role="alert">
         <span>{message}</span>
-        <button onClick={downloadDraft}>작성본 내려받기</button>
+        {editable && <button onClick={downloadDraft}>작성본 내려받기</button>}
         {status === "error" ? <button onClick={() => void retry()}>다시 시도</button> :
           <button onClick={() => void resolveConflict()}>백업 후 최신본 열기</button>}
       </div>}
@@ -330,8 +331,8 @@ export default function Workspace({ initialId }: { initialId: string }) {
       <button className="danger" onClick={() => { setPopup({ kind: "trash", id: menu.id }); setMenu(null); }}>
         <Trash2 size={16}/>휴지통으로</button>
     </div>}
-    {popup?.kind === "connect" && editable && <Modal close={close} title={book.signedIn ? "GitHub 연결 관리" : "GitHub에 저장하기"}>
-      <Connection linked={book.signedIn} pending={unsynced} connect={connect} disconnect={disconnect} close={close}/>
+    {popup?.kind === "connect" && editable && <Modal close={close} title="GitHub 연결 관리">
+      <Connection remembered={remembered} pending={unsynced} disconnect={disconnect} close={close}/>
     </Modal>}
     {popup?.kind === "help" && editable && <Modal close={close} title="연구·개발 노트 사용 방법">
       <div className="guide">
@@ -341,7 +342,7 @@ export default function Workspace({ initialId }: { initialId: string }) {
         <h3>폴더처럼 정리하기</h3>
         <p><b>새 페이지</b>로 큰 주제를 만들고, 그 안에 하위 페이지를 계속 추가하세요. 제목이나 아이콘을 누르면 바꿀 수 있습니다. 왼쪽 목차에서 글을 다른 제목 위로 끌면 그 아래로 들어갑니다. 휴대폰에서는 <b>⋯ → 다른 위치로 이동</b>을 선택하세요.</p>
         <h3>저장하고 공유하기</h3>
-        <p>비공개 글은 이 기기의 브라우저에 저장됩니다. 브라우저 데이터를 삭제하기 전에 전체 글을 내려받으세요. 다른 기기에서도 공개 글을 수정하려면 해당 기기의 편집 화면에서 GitHub를 연결하세요.</p>
+        <p>비공개 글은 이 브라우저에 저장됩니다. 브라우저 데이터를 삭제하기 전에 전체 글을 내려받으세요. 개인 기기에서는 <b>이 브라우저에서 로그인 유지</b>를 켜세요. 해제하려면 왼쪽 아래 <b>연결 관리 → 로그아웃</b>을 누르세요.</p>
         <p><b>공유 → 웹에 공개 → 링크 복사</b> 순서로 글을 공유하세요. 상위 페이지가 비공개이면 그 안의 글도 보이지 않습니다. 연결 후 공개 글을 수정하면 GitHub에 자동 반영됩니다. 공개된 이전 버전은 Git 기록에 남습니다.</p>
         <h3>복원과 백업</h3>
         <p>잘못 지운 글은 왼쪽 휴지통에서 비공개로 복원하세요. 아래 버튼으로 전체 글과 목차를 JSON 파일로 보관할 수 있습니다. 공개한 이미지는 주소로 포함됩니다.</p>
@@ -384,7 +385,6 @@ export default function Workspace({ initialId }: { initialId: string }) {
         <button role="switch" aria-label="웹에 공개" aria-checked={target.published} disabled={!!hiddenParent || status !== "saved" || !book.signedIn}
           onClick={() => changeItem(target.id, { published: !target.published })}><i/></button>
       </div>}
-      {target && editable && !book.signedIn && <div className="connectPrompt"><p>공개 설정을 바꾸려면 GitHub 연결이 필요합니다. 연결 전 수정은 이 브라우저에만 남습니다.</p><button onClick={connection} className="primary">GitHub 연결</button></div>}
       {editable && target && book.signedIn && <p>공개했던 글과 이미지는 이후 숨겨도 Git 기록에 남습니다.</p>}
       {hiddenParent ? <p>‘{pageTitle(docs[hiddenParent.id])}’ 상위 페이지를 먼저 공개하면 공유할 수 있습니다.</p> :
         target && !target.published ? <p>비공개 초안은 현재 브라우저에만 저장됩니다. 공개를 켜면 이 글과 공개로 설정한 하위 글이 함께 올라갑니다.</p> :

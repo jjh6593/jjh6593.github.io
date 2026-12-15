@@ -2,6 +2,9 @@ import { visibleTree, type Notebook, type Note, type PageItem } from "./notes";
 import type { JSONContent } from "@tiptap/react";
 
 export const owner = "jjh6593";
+const ownerId = 101195937;
+const repositoryId = 849921242;
+export class AccessDenied extends Error {}
 export const repo = owner + "/" + owner + ".github.io";
 export const branch = "notes-data";
 export const tokenPage = "https://github.com/settings/personal-access-tokens/new?name=Jeon+Notes&target_name=jjh6593&contents=write&expires_in=90";
@@ -68,12 +71,13 @@ async function request(url: string, token: string, method = "GET", body?: object
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(45000),
   });
   if (response.status === 409) throw new Error(conflict);
-  if (response.status === 401) throw new Error("GitHub 연결이 만료됐습니다. 새 토큰으로 다시 연결하세요.");
+  if (token && response.status === 401) throw new AccessDenied("토큰이 만료되었거나 유효하지 않습니다. GitHub에서 토큰을 확인하세요.");
   if (response.status === 403 || response.status === 429) {
-    if (response.headers.get("x-ratelimit-remaining") === "0" || response.status === 429)
-      throw new Error("GitHub 요청 한도에 도달했습니다. 기기에 저장한 뒤 잠시 후 다시 시도하세요.");
-    throw new Error("이 저장소의 Contents 쓰기 권한이 필요합니다. 토큰 설정을 확인해 주세요.");
+    if (response.headers.get("x-ratelimit-remaining") === "0" || response.headers.has("retry-after") || response.status === 429)
+      throw new Error("GitHub 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.");
+    throw new AccessDenied("이 저장소의 Contents 쓰기 권한을 확인하세요.");
   }
+  if (token && response.status === 404) throw new AccessDenied("토큰이 블로그 저장소에 접근할 수 없습니다. 저장소 선택과 권한을 확인하세요.");
   if (!response.ok) throw new Error(method === "GET" ? offline : "GitHub에 반영되지 않았습니다. 저장소 권한과 최신 버전을 확인하세요.");
   return response;
 }
@@ -96,10 +100,11 @@ export async function publicNotes(direct = false): Promise<Remote> {
 export async function verify(token: string) {
   if (!/^github_pat_[A-Za-z0-9_]+$/.test(token)) throw new Error("이 저장소만 선택한 Fine-grained 토큰을 입력하세요.");
   const profile = await (await request("/user", token)).json();
-  if (profile.login?.toLowerCase() !== owner) throw new Error("이 블로그의 소유자 계정으로 연결하세요.");
+  if (profile.id !== ownerId || profile.login?.toLowerCase() !== owner)
+    throw new AccessDenied("이 블로그의 소유자 계정으로만 로그인할 수 있습니다.");
   const info = await (await request(path, token)).json();
-  if (!info.permissions?.push || info.full_name?.toLowerCase() !== repo)
-    throw new Error("jjh6593.github.io 저장소를 선택하고 Contents 권한을 확인하세요.");
+  if (info.id !== repositoryId || info.owner?.id !== ownerId || info.permissions?.push !== true || info.full_name?.toLowerCase() !== repo)
+    throw new AccessDenied("jjh6593.github.io 저장소를 선택하고 Contents 권한을 확인하세요.");
   return current(token);
 }
 async function put(filename: string, content: string, token: string, sha?: string) {
