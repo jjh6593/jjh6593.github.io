@@ -23,7 +23,8 @@ export function publishable(book: Pages): Pages {
   return { tree, docs: Object.fromEntries(tree.map(p => [p.id, book.docs[p.id]])) };
 }
 function validNote(doc: Note) {
-  return doc && typeof doc.title === "string" && doc.body?.type === "doc" && Array.isArray(doc.body.content);
+  return doc && typeof doc.title === "string" && doc.body?.type === "doc" && Array.isArray(doc.body.content) &&
+    (doc.keywords === undefined || (Array.isArray(doc.keywords) && doc.keywords.every(tag => typeof tag === "string")));
 }
 function parse(bytes: ArrayBuffer): Pages {
   const data = JSON.parse(new TextDecoder().decode(bytes));

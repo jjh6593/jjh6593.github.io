@@ -77,6 +77,15 @@ body:has(dialog[open]){overflow:hidden}
 .results button{text-align:left}
 .resultText{min-width:0;white-space:normal}
 .resultText small{margin-top:1px;color:var(--mid);font-size:12px}
+.resultText small.resultTags{color:#3063aa;white-space:pre;line-height:1.6}
+.searchHint{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;color:var(--mid);font-size:12px;margin:12px 0 0}
+.searchHint [role=status]{font-weight:650;color:#305e9e}
+.modalSearch input{min-width:0}
+.keywords{display:flex;gap:7px;flex-wrap:wrap;margin:-5px 0 24px}
+.keywords button{max-width:100%;padding:5px 10px;border-radius:8px;background:#edf4ff;color:#245ca8;font-size:13px;line-height:1.5;overflow-wrap:anywhere;text-align:left}
+.keywords .changeKeywords{background:transparent;color:var(--mid)}
+.keywords button:hover,.keywords button:focus-visible{background:#dbeaff;color:#174e9e}
+.keywords input{width:100%;font-size:16px;line-height:1.5;padding:7px 10px;border:1px solid #739de4;border-radius:8px}
 .iconsGrid{display:grid;gap:7px;grid-template-columns:repeat(6,1fr)}
 .iconsGrid button{border-radius:10px;aspect-ratio:1;background-color:#f6f8fc;color:var(--mid)}
 .iconsGrid button.selected{color:var(--blue);background:var(--active)}

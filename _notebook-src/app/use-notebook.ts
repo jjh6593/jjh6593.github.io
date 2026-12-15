@@ -196,7 +196,7 @@ function change(local: Device["local"], soon: boolean) {
 function updateTree(tree: PageItem[]) {
   change({ ...model.local, tree }, true);
 }
-function updateNote(id: string, patch: Partial<Pick<Note, "title" | "body">>) {
+function updateNote(id: string, patch: Partial<Pick<Note, "title" | "body" | "keywords">>) {
   if (!authorized()) return;
   const docs = model.local.docs;
   const note = { ...docs[id], ...patch, modified: Date.now(), version: docs[id].version + 1 };

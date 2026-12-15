@@ -16,6 +16,7 @@ export interface PageItem {
 }
 export interface Note {
   title: string;
+  keywords?: string[];
   body: JSONContent;
   modified: number;
   version: number;

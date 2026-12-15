@@ -10,8 +10,10 @@ import {
 } from "lucide-react";
 import {
   publicUrl, formatDate, iconNames, maxDepth, movePage, noteUrl, pageTitle, pathTo,
-  plainText, visibleTree, type PageItem, type Placement,
+  visibleTree, type PageItem, type Placement,
 } from "@/lib/notes";
+import { findPages } from "@/lib/search";
+import { Keywords } from "./keywords";
 import { useNotebook } from "./use-notebook";
 import { iconLabels, LibraryHome, NoteList, PageIcon, PageLink, Sidebar } from "./library";
 import Composer from "./composer";
@@ -73,9 +75,10 @@ export default function Workspace({ initialId }: { initialId: string }) {
   ]));
   const [smallOpen, setSmallOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [popup, setPopup] = useState<Popup | null>(null);
+  const initialSearch = new URLSearchParams(location.search).get("q") || "";
+  const [popup, setPopup] = useState<Popup | null>(initialSearch ? { kind: "search" } : null);
   const [menu, setMenu] = useState<MenuAt | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialSearch);
   const [notice, setNotice] = useState("");
   const [readMode, setReadMode] = useState(false);
   const [newId, setNewId] = useState("");
@@ -95,7 +98,14 @@ export default function Workspace({ initialId }: { initialId: string }) {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setNotice(""), 3000);
   }
-  function close() { setMenu(null); setPopup(null); setSearch(""); }
+  function close() {
+    setMenu(null); setPopup(null); setSearch("");
+    if (initialSearch) {
+      const url = new URL(location.href);
+      url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+    }
+  }
   function expand(id: string) {
     setExpanded(old => {
       const next = new Set(old);
@@ -215,13 +225,10 @@ export default function Workspace({ initialId }: { initialId: string }) {
   const targetPath = pathTo(tree, targetId);
   const hiddenParent = targetPath.slice(0, -1).find(p => !p.published);
   const sharedItem = targetId || "home";
-  const matches = popup && (popup.kind === "search" || popup.kind === "move")
-    ? tree.filter(item => {
-        if (popup.kind === "move" && pathTo(tree, item.id).some(p => p.id === popup.id)) return false;
-        const q = search.trim().toLocaleLowerCase();
-        return !q || pageTitle(docs[item.id]).toLocaleLowerCase().includes(q) ||
-          (popup.kind === "search" && plainText(docs[item.id].body).toLocaleLowerCase().includes(q));
-      }) : [];
+  const matches = popup?.kind === "search" ? findPages(tree, docs, search)
+    : popup?.kind === "move" ? tree.filter(item =>
+      !pathTo(tree, item.id).some(p => p.id === popup.id) &&
+      pageTitle(docs[item.id]).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())) : [];
   const bin = book.tree.filter(p => p.trashed);
   const toggleSidebar = () => {
     if (window.matchMedia("(max-width: 840px)").matches) setSmallOpen(open => !open);
@@ -304,6 +311,8 @@ export default function Workspace({ initialId }: { initialId: string }) {
           </div>
           {writing ? <EditableTitle value={doc.title} focus={current === newId}
             change={title => updateNote(current, { title })}/> : <h1>{pageTitle(doc)}</h1>}
+          <Keywords key={current + "-" + refresh + "-" + writing} tags={doc.keywords ?? []} editable={writing}
+            select={tag => { openSearch(); setSearch(tag); }} change={keywords => updateNote(current, { keywords })}/>
           <Composer key={current + "-" + refresh + "-" + writing} id={current} editable={writing}
             body={doc.body} onChange={body => updateNote(current, { body })} flush={flush}
             onChild={() => add(current)} notify={notify}/>
@@ -353,17 +362,23 @@ export default function Workspace({ initialId }: { initialId: string }) {
     {popup && (popup.kind === "search" || popup.kind === "move") && <Modal close={close}
       title={popup.kind === "search" ? "페이지 검색" : "다른 위치로 이동"}>
       <div className="modalSearch"><Search size={18}/>
-        <input placeholder={popup.kind === "search" ? "제목이나 본문으로 찾기" : "상위 페이지 찾기"} value={search}
+        <input placeholder={popup.kind === "search" ? "제목, 본문, #키워드 검색" : "상위 페이지 찾기"} value={search}
           onChange={e => setSearch(e.target.value)}
           onKeyDown={e => {
             if (e.key === "Enter" && !e.nativeEvent.isComposing && matches[0] && popup.kind === "search") go(matches[0].id);
           }}/>
       </div>
-      <div className="results">
+      {popup.kind === "search" && <div className="searchHint">
+        <span role="status">{matches.length}개 페이지</span>
+        <span>여러 단어를 함께 검색할 수 있어요. 예) #TTA 엔트로피</span>
+      </div>}
+      <div className="results" key={search}>
         {popup.kind === "move" && <button onClick={() => move(popup.id, null, "inside")}><House size={17}/>최상위로 이동</button>}
         {matches.map(item => <button key={item.id} onClick={() => popup.kind === "move" ? move(popup.id, item.id, "inside") : go(item.id)}>
           <PageIcon icon={item.icon}/><span className="resultText"><span className="truncate">{pageTitle(docs[item.id])}</span>
             {item.parent && <small className="truncate">{pathTo(tree, item.parent).map(p => pageTitle(docs[p.id])).join(" / ")}</small>}
+            {popup.kind === "search" && !!docs[item.id].keywords?.length &&
+              <small className="resultTags truncate">{docs[item.id].keywords!.map(tag => "#" + tag).join("  ")}</small>}
           </span>
         </button>)}
         {!matches.length && <p className="empty">일치하는 페이지가 없습니다.</p>}
