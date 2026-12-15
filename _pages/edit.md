@@ -1,6 +1,6 @@
 ---
-layout: notes-link
-title: "작성자 로그인"
+layout: notes-edit
+title: "연구·개발 노트 편집"
 permalink: /edit/
-destination: "/edit"
+sitemap: false
 ---
