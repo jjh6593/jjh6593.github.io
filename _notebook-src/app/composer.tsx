@@ -12,6 +12,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { TaskList, TaskItem } from "@tiptap/extension-list";
 import Image from "@tiptap/extension-image";
+import { Formula, mathPreview } from "./math";
 
 type Props = {
   id: string;
@@ -74,7 +75,7 @@ export default function Composer({ id, body, editable, onChange, onChild, flush,
   action.current.notify = notify;
 
   const editor = useEditor({
-    immediatelyRender: false, editable, content: body,
+    immediatelyRender: false, editable, content: editable ? body : mathPreview(body),
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -84,6 +85,7 @@ export default function Composer({ id, body, editable, onChange, onChild, flush,
       }),
       TaskList, TaskItem.configure({ nested: true }),
       Image.configure({ allowBase64: true }),
+      ...editable ? [] : [Formula],
       Placeholder.configure({ placeholder: "본문을 입력하거나 / 를 눌러 블록을 추가하세요." }),
     ],
     editorProps: {

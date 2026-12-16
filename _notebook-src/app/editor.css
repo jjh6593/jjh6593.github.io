@@ -46,6 +46,12 @@ button.pageSymbol:hover{background:var(--dark)}
 .prose pre code{background:transparent;color:inherit;padding:0}
 .prose hr{margin:2em 0;border:none;border-bottom:1px solid var(--rule)}
 .prose img{max-width:100%;height:auto;display:block;border-radius:8px;margin:14px auto}
+.prose .formula{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;overflow-y:hidden;letter-spacing:normal;line-height:1.4;white-space:normal;word-break:normal;overflow-wrap:normal}
+.prose .formulaBlock{display:block;text-align:center;margin:.8em 0;padding:.25em 0}
+.prose .formula .katex{font-size:1.08em}
+.prose .formula .katex-display{margin:0}
+.prose .formula .katex-display>.katex{min-width:max-content}
+.prose .formulaSource{white-space:pre-wrap;overflow-wrap:anywhere}
 .prose .ProseMirror-selectednode{outline:2px solid #5e94ed}
 .children{margin-top:46px}
 .children h2 span{font-weight:530;color:var(--faint);font-size:14px}

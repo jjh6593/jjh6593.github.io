@@ -7,6 +7,15 @@ const result = await build({
   entryPoints: ["app/client.tsx"], bundle: true, minify: true, metafile: true,
   target: "es2022", format: "esm", outdir: dir + "/notebook-assets", entryNames: "[name]-[hash]",
   assetNames: "[name]-[hash]", loader: {".woff2":"file",".webp":"file"},
+  plugins: [{
+    name: "katex-woff2",
+    setup(builder) {
+      builder.onLoad({ filter: /katex\.css$/ }, ({ path }) => ({
+        contents: fs.readFileSync(path, "utf8").replace(/(format\("woff2"\)),[^;]*;/g, "$1;"),
+        loader: "css",
+      }));
+    },
+  }],
   legalComments:"linked", define:{ "process.env.NODE_ENV": '"production"' },
 });
 const assets = Object.keys(result.metafile.outputs);
@@ -35,4 +44,5 @@ fs.writeFileSync(dir+"/edit/index.html",html.replace("<head>",'<head><meta name=
 fs.copyFileSync("public/notebook.png",dir+"/notebook-assets/notebook.png");
 fs.copyFileSync("public/Pretendard-LICENSE.txt",dir+"/notebook-assets/Pretendard-LICENSE.txt");
 fs.copyFileSync("node_modules/@fontsource-variable/manrope/LICENSE",dir+"/notebook-assets/Manrope-LICENSE.txt");
+fs.copyFileSync("node_modules/katex/LICENSE",dir+"/notebook-assets/KaTeX-LICENSE.txt");
 console.log(assets);
