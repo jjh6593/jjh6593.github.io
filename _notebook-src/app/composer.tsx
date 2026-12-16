@@ -12,7 +12,7 @@ import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
 import { TaskList, TaskItem } from "@tiptap/extension-list";
 import Image from "@tiptap/extension-image";
-import { Formula, mathPreview } from "./math";
+import { MathPreview } from "./math";
 
 type Props = {
   id: string;
@@ -75,7 +75,7 @@ export default function Composer({ id, body, editable, onChange, onChild, flush,
   action.current.notify = notify;
 
   const editor = useEditor({
-    immediatelyRender: false, editable, content: editable ? body : mathPreview(body),
+    immediatelyRender: false, editable, content: body,
     extensions: [
       StarterKit.configure({
         heading: { levels: [2, 3] },
@@ -85,7 +85,7 @@ export default function Composer({ id, body, editable, onChange, onChild, flush,
       }),
       TaskList, TaskItem.configure({ nested: true }),
       Image.configure({ allowBase64: true }),
-      ...editable ? [] : [Formula],
+      MathPreview,
       Placeholder.configure({ placeholder: "본문을 입력하거나 / 를 눌러 블록을 추가하세요." }),
     ],
     editorProps: {
@@ -104,8 +104,10 @@ export default function Composer({ id, body, editable, onChange, onChild, flush,
         return true;
       },
     },
-    onUpdate({ editor }) {
-      if (!editable) return;
+    onUpdate({ editor, transaction }) {
+      // Focusing a formula can trigger a trailing paragraph in the editor.
+      // A selection-only action must not write a new revision.
+      if (!editable || !transaction.docChanged) return;
       onChange(editor.getJSON());
       const { $from, empty } = editor.state.selection;
       if (!empty || $from.parent.type.name !== "paragraph" || $from.parent.textContent !== "/") {

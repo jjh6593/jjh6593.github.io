@@ -52,6 +52,10 @@ button.pageSymbol:hover{background:var(--dark)}
 .prose .formula .katex-display{margin:0}
 .prose .formula .katex-display>.katex{min-width:max-content}
 .prose .formulaSource{white-space:pre-wrap;overflow-wrap:anywhere}
+.prose .formulaHidden{display:none}
+.prose .formulaEditing{color:#234c89;background:#ecf3ff;white-space:pre-wrap;overflow-wrap:anywhere}
+.prose[contenteditable=true] .formula{cursor:text;border-radius:4px}
+.prose[contenteditable=true] .formula:hover{background:#eff5ff}
 .prose .ProseMirror-selectednode{outline:2px solid #5e94ed}
 .children{margin-top:46px}
 .children h2 span{font-weight:530;color:var(--faint);font-size:14px}
